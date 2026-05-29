@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Конструктор брифа — Команда бренда Beeline</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;700;900&family=Manrope:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bee-yellow:#FFD400;--bee-yellow-dim:#D4AE00;--bee-yellow-light:#FFFAE0;--bee-yellow-pale:#FFF4AB;
+  --bee-black:#1A1A1A;--bee-dark:#111111;--bee-white:#FAFAF8;--bee-gray:#F2F2EE;
+  --bee-gray-mid:#9B9B98;--bee-gray-dark:#4A4A47;--bee-border:#E0E0DC;
+  --font-sans:'Manrope',system-ui,sans-serif;--font-display:'Unbounded',system-ui,sans-serif;
+}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bee-white);color:var(--bee-black);font-family:var(--font-sans);-webkit-font-smoothing:antialiased;font-size:14px;line-height:1.5}
+a{text-decoration:none;color:inherit}
+button{cursor:pointer;font-family:var(--font-sans);border:none;background:none}
+input,textarea,select{font-family:var(--font-sans)}
+.font-display{font-family:var(--font-display)}
+.stripe-yellow{background-image:repeating-linear-gradient(-45deg,#FFD400 0px,#FFD400 4px,transparent 4px,transparent 14px)}
+.stripe-dark{background-image:repeating-linear-gradient(-45deg,rgba(255,212,0,.12) 0px,rgba(255,212,0,.12) 3px,transparent 3px,transparent 14px)}
+.stripe-subtle{background-image:repeating-linear-gradient(-45deg,rgba(26,26,26,.04) 0px,rgba(26,26,26,.04) 2px,transparent 2px,transparent 10px)}
+.sphere{border-radius:50%;background:radial-gradient(circle at 35% 35%,#FFD400 0%,#D4AE00 60%,#8B7200 100%)}
+.sphere-outline{border-radius:50%;border:2px solid #FFD400}
+.progress-track{background:var(--bee-gray);height:4px;width:100%;overflow:hidden}
+.progress-fill{background:var(--bee-yellow);height:100%;transition:width .5s ease-out}
+.bee-input{width:100%;background:var(--bee-white);border:1px solid var(--bee-border);padding:10px 14px;color:var(--bee-black);font-size:13px;outline:none;transition:all .15s;border-radius:0}
+.bee-input:focus{border-color:var(--bee-black);outline:2px solid var(--bee-black);outline-offset:-2px}
+.bee-input::placeholder{color:var(--bee-gray-mid)}
+.bee-textarea{width:100%;background:var(--bee-white);border:1px solid var(--bee-border);padding:10px 14px;color:var(--bee-black);font-size:13px;outline:none;transition:all .15s;resize:none;min-height:88px;border-radius:0}
+.bee-textarea:focus{border-color:var(--bee-black);outline:2px solid var(--bee-black);outline-offset:-2px}
+.bee-textarea::placeholder{color:var(--bee-gray-mid)}
+@keyframes slideUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes scaleIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+.anim-slide{animation:slideUp .4s ease-out both}
+.anim-fade{animation:fadeIn .3s ease-out both}
+.anim-scale{animation:scaleIn .3s ease-out both}
+.d100{animation-delay:.1s}.d200{animation-delay:.2s}.d300{animation-delay:.3s}.d400{animation-delay:.4s}
+.no-print{display:block}
+@media print{.no-print{display:none!important}body{background:white}.card-dark{background:white;color:black;border:1px solid #1A1A1A}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+// ─── DATA ──────────────────────────────────────────────────────────────────
+const INITIAL = {
+  ownerName:'',ownerTeam:'',ownerRole:'',ownerContact:'',hasWorkingGroup:'',decisionMaker:'',approvalDeadline:'',
+  ideaDescription:'',projectTrigger:'',isNewProject:'',projectName:'',projectStage:'',
+  businessGoal:'',commGoal:'',desiredAction:'',expectedChange:'',whyNow:'',successCriteria:'',
+  targetAudience:[],audienceKnowledge:'',audienceFeelNow:'',audienceFeelAfter:'',audienceInsight:'',audienceBarriers:'',
+  projectTypes:[],
+  merchFor:'',merchOccasion:'',merchType:'',merchUsage:'',merchWow:'',merchItems:'',merchBudget:'',merchProduction:'',merchIdentity:'',merchBrandConnection:'',
+  imageRole:'',imageBrand:'',imageOffline:'',imageCulture:'',imagePartner:'',imageCare:'',imagePR:'',imageDeliverables:'',imageVisualSystem:'',imageLongevity:'',
+  productName:'',productBenefit:'',productAudience:'',productBarrier:'',productExplanation:'',productRTB:'',productLegal:'',productChannels:'',productBrandAdapt:'',productMaterials:[],
+  campaignMessage:'',campaignPeriod:'',campaignChannels:'',campaignScale:'',campaignMediaPlan:'',campaignStrategy:'',campaignBrandRole:'',campaignBigIdea:'',campaignSlogan:'',campaignMaterials:[],campaignKPIs:'',campaignConstraints:'',
+  hrAudience:'',hrEVP:'',hrSlovo:'',hrExperience:[],hrEmotion:'',hrValues:'',hrRecognition:'',hrChannels:'',hrVisualLang:'',
+  eventFormat:[],eventFor:'',eventGoal:'',eventMood:'',eventTheme:'',eventVisualID:'',eventMaterials:[],eventVenue:'',eventPartners:'',eventTakeaway:'',
+  coreSentence:'',coreEmotion:'',coreAction:'',mustPreserve:'',mustNotLose:'',mustNotDo:'',references:'',refsLike:'',refsDislike:'',
+  brandConnection:'',brandElements:[],brandVisibility:'',
+  deliverables:[],formatsKnown:'',materialsUsage:'',needsAdaptations:'',materialsMaintainer:'',
+  firstDraftDate:'',finalDeadline:'',whyThisDate:'',externalDependency:'',urgency:'',deadlineRisk:'',
+  budget:'',legalLimits:'',techLimits:'',venueLimits:'',tovLimits:'',mandatoryElements:'',forbiddenElements:'',approvalProcess:'',existingContractors:'',existingMaterials:'',
+}
+
+const SK = 'beeline-brief-v1'
+function load(){try{const s=localStorage.getItem(SK);if(s)return{...INITIAL,...JSON.parse(s)}}catch{}return{...INITIAL}}
+function save(d){try{localStorage.setItem(SK,JSON.stringify(d))}catch{}}
+function clear(){try{localStorage.removeItem(SK)}catch{}}
+
+const PT_LABELS={merch:'Мерч и подарки',image:'Имидж / репутационный проект',product:'Продуктовая коммуникация',campaign:'Рекламная кампания',hr:'HR / EVP / внутренняя культура',event:'Мероприятие'}
+const AUD_LABELS={employees:'Сотрудники',candidates:'Кандидаты',customers:'Клиенты',partners:'Партнёры',mass:'Широкая аудитория',b2b:'B2B',top:'Топ-менеджмент',local:'Локальная команда',other:'Другое'}
+const BE_LABELS={logo:'Логотип',stripes:'Полосы',sphere:'Сфера',palette:'Жёлто-чёрная палитра',pattern:'Паттерн',tov:'Tone of voice',evp:'EVP',slovo:'Слово за тобой',offline:'Билайн за офлайн',other:'Другое'}
+const DL_LABELS={pres:'Презентация',kv:'Кей-визуал',landing:'Лендинг',banners:'Баннеры',email:'Email',social:'Соцсети',ooh:'Наружная реклама',office:'Офисный брендинг',nav:'Навигация',merch:'Мерч',video:'Видео',animation:'Анимация',illustration:'Иллюстрации',templates:'Шаблоны',guide:'Гайдлайн',certs:'Грамоты',badges:'Бейджи',event_brand:'Ивент-брендинг',other:'Другое'}
+const URG_LABELS={normal:'Штатный режим',soon:'Желательно быстро',urgent:'Срочно',burning:'🔥 Горит'}
+const VIS_LABELS={invisible:'Почти невидим',subtle:'Ненавязчиво',visible:'Заметно',bright:'Очень ярко',max:'Максимально брендировано'}
+
+const CLASS_RULES=[
+  {type:'merch',kw:['мерч','подарок','подарки','сувенир','одежда','форма','wear','swag','welcome pack','футболка','кружка']},
+  {type:'hr',kw:['сотрудники','сотрудник','команда','внутренний','evp','ценности','культура','онбординг','признание','кандидаты','hr','слово за тобой','персонал','коллеги']},
+  {type:'product',kw:['продукт','тариф','услуга','сервис','пользователи','клиенты','ценность','преимущество','rtb','b2c','абоненты']},
+  {type:'campaign',kw:['кампания','рекламная','медиа','охват','федеральный','ooh','digital','видео','kpi','медиаплан','ролик','баннер','флайт']},
+  {type:'event',kw:['мероприятие','событие','форум','конференция','праздник','активация','офлайн','встреча','митап','корпоратив','event']},
+  {type:'image',kw:['репутация','имидж','партнёрство','партнёр','коллаборация','спецпроект','pr','социальный','нко','медийность','восприятие']},
+]
+function classify(d){
+  const txt=[d.ideaDescription,d.projectTrigger,d.businessGoal,d.commGoal,d.audienceFeelAfter,d.coreSentence].join(' ').toLowerCase()
+  return CLASS_RULES.filter(r=>r.kw.some(k=>txt.includes(k))).map(r=>r.type)
+}
+
+function estimateScale(d){
+  const tc=d.projectTypes.length,dc=d.deliverables.length
+  const isCamp=d.projectTypes.includes('campaign'),isStrat=d.projectTypes.includes('image')||(tc>=3)
+  if(tc===0&&dc<=1)return{scale:'XS',label:'XS — Консультация или точечная задача',reason:'Задача небольшая или пока не сформулирована.',materials:['Консультация','Проверка на соответствие бренду'],stages:['Бриф-колл','Рекомендации']}
+  if(tc<=1&&dc<=2&&!isCamp)return{scale:'S',label:'S — Одиночный материал или адаптация',reason:'Чёткий тип задачи, ограниченный набор материалов.',materials:['1–2 ключевых материала','Адаптация под форматы'],stages:['Бриф-колл','Концепция','Дизайн','Финализация']}
+  if(isStrat||(tc>=3&&dc>=5))return{scale:'XL',label:'XL — Стратегический бренд-проект',reason:'Проект затрагивает несколько направлений и требует системного подхода.',materials:['Визуальная система','Брендинг','Гайдлайн','Набор материалов','Коммуникационная стратегия'],stages:['Бриф-колл','Исследование','Стратегия','Концепция','Дизайн','Продакшн','Запуск','Поддержка']}
+  if(isCamp||(tc>=2&&dc>=4))return{scale:'L',label:'L — Полноценная кампания или визуальная система',reason:'Несколько каналов, типов материалов или направлений.',materials:['Кей-визуал','Адаптации','Digital-материалы','Набор форматов'],stages:['Бриф-колл','Стратегия','Концепция','Дизайн','Адаптации','Продакшн']}
+  return{scale:'M',label:'M — Комплект материалов или небольшая визуальная система',reason:'Несколько связанных материалов в рамках одного проекта.',materials:['Набор материалов (3–5)','Шаблоны'],stages:['Бриф-колл','Концепция','Дизайн','Адаптации','Финализация']}
+}
+
+function fmtDate(s){if(!s)return'';try{return new Date(s).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'})}catch{return s}}
+
+// ─── RENDER ENGINE ─────────────────────────────────────────────────────────
+const app = document.getElementById('app')
+let STATE = { page:'home', step:0, data:load(), animKey:0 }
+
+function setState(patch){Object.assign(STATE,patch);render()}
+
+function render(){
+  app.innerHTML = ''
+  if(STATE.page==='home') renderHome()
+  else renderBuilder()
+}
+
+// ─── HELPERS ───────────────────────────────────────────────────────────────
+function h(tag,attrs={},children=[]){
+  const el=document.createElement(tag)
+  for(const[k,v] of Object.entries(attrs)){
+    if(k==='style'&&typeof v==='object'){Object.assign(el.style,v)}
+    else if(k.startsWith('on')&&typeof v==='function'){el.addEventListener(k.slice(2).toLowerCase(),v)}
+    else if(k==='className'){el.className=v}
+    else el.setAttribute(k,v)
+  }
+  for(const c of children){
+    if(c===null||c===undefined)continue
+    if(typeof c==='string'){el.appendChild(document.createTextNode(c))}
+    else el.appendChild(c)
+  }
+  return el
+}
+function div(attrs,children){return h('div',attrs,children)}
+function span(attrs,text){return h('span',attrs,[text])}
+function btn(attrs,text){return h('button',attrs,[text])}
+function inp(attrs){return h('input',attrs)}
+function ta(attrs,val){const el=h('textarea',{...attrs});el.value=val;return el}
+
+function upd(field,value){
+  const next={...STATE.data,[field]:value}
+  save(next)
+  STATE.data=next
+  render()
+}
+
+function fieldGroup(label,hint,child){
+  const children=[h('label',{style:{display:'block',fontSize:'12px',fontWeight:'600',color:'var(--bee-black)',marginBottom:'4px'}},[label])]
+  if(hint)children.push(div({style:{fontSize:'11px',color:'var(--bee-gray-mid)',marginBottom:'6px',lineHeight:'1.5'}},[hint]))
+  children.push(child)
+  return div({style:{marginBottom:'18px'}},children)
+}
+
+function textInput(field,placeholder=''){
+  const el=inp({type:'text',className:'bee-input',value:STATE.data[field]||'',placeholder})
+  el.addEventListener('input',e=>upd(field,e.target.value))
+  return el
+}
+
+function dateInput(field){
+  const el=inp({type:'date',className:'bee-input',value:STATE.data[field]||''})
+  el.addEventListener('change',e=>upd(field,e.target.value))
+  return el
+}
+
+function textarea(field,placeholder='',rows=3){
+  const el=document.createElement('textarea')
+  el.className='bee-textarea'
+  el.placeholder=placeholder
+  el.rows=rows
+  el.value=STATE.data[field]||''
+  el.addEventListener('input',e=>upd(field,e.target.value))
+  return el
+}
+
+function radioGroup(field,opts){
+  return div({style:{display:'flex',flexDirection:'column',gap:'8px'}},opts.map(o=>{
+    const checked=STATE.data[field]===o.value
+    const dot=div({style:{width:'20px',height:'20px',borderRadius:'50%',border:`2px solid ${checked?'var(--bee-black)':'var(--bee-gray-mid)'}`,flexShrink:'0',display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer',transition:'border-color .15s'}},[
+      checked?div({style:{width:'10px',height:'10px',borderRadius:'50%',background:'var(--bee-black)'}},[]):null
+    ])
+    const label=h('label',{style:{display:'flex',alignItems:'center',gap:'10px',cursor:'pointer',fontSize:'13px',color:'var(--bee-black)'}},[dot,span({},[o.label])])
+    label.addEventListener('click',()=>upd(field,o.value))
+    return label
+  }))
+}
+
+function checkboxGroup(field,opts,cols=1){
+  const val=STATE.data[field]||[]
+  const toggle=(v)=>upd(field,val.includes(v)?val.filter(x=>x!==v):[...val,v])
+  const grid=div({style:{display:'grid',gridTemplateColumns:cols===2?'1fr 1fr':'1fr',gap:'8px'}},opts.map(o=>{
+    const checked=val.includes(o.value)
+    const box=div({style:{width:'20px',height:'20px',border:`2px solid ${checked?'var(--bee-black)':'var(--bee-gray-mid)'}`,flexShrink:'0',display:'flex',alignItems:'center',justifyContent:'center',background:checked?'var(--bee-yellow)':'transparent',cursor:'pointer',transition:'all .15s'}},[])
+    if(checked){
+      const svg=document.createElementNS('http://www.w3.org/2000/svg','svg')
+      svg.setAttribute('width','10');svg.setAttribute('height','8');svg.setAttribute('viewBox','0 0 10 8');svg.setAttribute('fill','none')
+      const path=document.createElementNS('http://www.w3.org/2000/svg','path')
+      path.setAttribute('d','M1 4l3 3 5-5');path.setAttribute('stroke','#1A1A1A');path.setAttribute('stroke-width','2');path.setAttribute('stroke-linecap','round')
+      svg.appendChild(path);box.appendChild(svg)
+    }
+    const wrap=div({style:{display:'flex',alignItems:'center',gap:'10px',cursor:'pointer'}},[box,span({style:{fontSize:'13px',color:'var(--bee-black)'}},[o.label])])
+    wrap.addEventListener('click',()=>toggle(o.value))
+    return wrap
+  }))
+  return grid
+}
+
+function hintBox(text){
+  return div({style:{background:'var(--bee-yellow-light)',borderLeft:'2px solid var(--bee-yellow)',padding:'10px 14px',fontSize:'12px',color:'rgba(26,26,26,.8)',lineHeight:'1.6',marginBottom:'16px'}},[text])
+}
+
+function sectionDivider(label){
+  return div({style:{display:'flex',alignItems:'center',gap:'8px',margin:'20px 0 14px'}},[
+    div({style:{height:'1px',background:'var(--bee-border)',flex:'1'}},[]),
+    span({style:{fontSize:'10px',fontWeight:'700',color:'var(--bee-gray-mid)',textTransform:'uppercase',letterSpacing:'1px',padding:'0 6px'}},[label]),
+    div({style:{height:'1px',background:'var(--bee-border)',flex:'1'}},[]),
+  ])
+}
+
+function grid2(children){return div({style:{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'0 16px'}},children)}
+
+// ─── HOME PAGE ──────────────────────────────────────────────────────────────
+function renderHome(){
+  const TASK_TYPES=[
+    {icon:'◈',title:'Айдентика и визуальная система',desc:'Фирменный стиль, логотип, визуальный язык для нового направления.',tags:['Новый стиль','Логотип','Гайдлайн']},
+    {icon:'◎',title:'Бренд-консультация',desc:'Проверка соответствия брендбуку, рекомендации, помощь в формулировке задачи.',tags:['Быстро','Проверка','Совет']},
+    {icon:'◻',title:'Мерч и подарочные наборы',desc:'Брендирование мерча, welcome-пакеты, наградной мерч, сувениры.',tags:['Подарки','Welcome Pack','Награды']},
+    {icon:'◈',title:'HR-бренд и внутренние коммуникации',desc:'EVP-проекты, внутренние кампании, признание, онбординг, культурные инициативы.',tags:['Сотрудники','EVP','Культура']},
+    {icon:'◉',title:'Имиджевые и репутационные проекты',desc:'Спецпроекты, коллаборации, социальные инициативы.',tags:['PR','Коллаборации','Спецпроекты']},
+    {icon:'▣',title:'Продуктовые коммуникации',desc:'Рекламные материалы для продуктов и сервисов.',tags:['Продукт','Тариф','Клиенты']},
+    {icon:'◈',title:'Рекламные кампании',desc:'Большие идеи, кей-визуалы, адаптации, OOH, digital-кампании, видео.',tags:['Кампания','Digital','OOH']},
+    {icon:'◎',title:'Мероприятия и офлайн-активации',desc:'Визуальная концепция ивента, навигация, сценография, материалы.',tags:['Ивент','Офлайн','Активация']},
+    {icon:'◻',title:'Презентации и шаблоны',desc:'Корпоративные шаблоны, питч-деки, шаблоны отчётов.',tags:['Шаблоны','Презентации','Отчёты']},
+    {icon:'◉',title:'Бренд-аудит и проверка',desc:'Проверка материалов на соответствие брендбуку.',tags:['Аудит','Брендбук','Контроль']},
+  ]
+  const SITUATIONS=[
+    'Проект увидят сотрудники, клиенты или кандидаты',
+    'Нужен новый визуальный стиль или коммуникационный язык',
+    'Требуется название, слоган или ключевая идея',
+    'Есть риск сделать что-то не в духе бренда',
+    'Проект влияет на восприятие Beeline — снаружи или изнутри',
+    'Несколько материалов нужно объединить в одну систему',
+    'Задача — не просто «красиво», а «понятно и со смыслом»',
+  ]
+
+  // Header
+  const header=div({style:{background:'var(--bee-black)',color:'#fff',position:'sticky',top:'0',zIndex:'50',borderBottom:'1px solid rgba(255,255,255,.1)'}},[
+    div({style:{maxWidth:'1100px',margin:'0 auto',padding:'14px 20px',display:'flex',alignItems:'center',justifyContent:'space-between'}},[
+      div({style:{display:'flex',alignItems:'center',gap:'12px',cursor:'pointer'},onClick:()=>setState({page:'home'})},[ 
+        div({style:{width:'28px',height:'28px',flexShrink:'0',className:'sphere'},className:'sphere'},[]),
+        div({},[
+          div({style:{fontFamily:'var(--font-display)',color:'var(--bee-yellow)',fontSize:'11px',fontWeight:'700',textTransform:'uppercase',letterSpacing:'.08em'}},'Beeline'),
+          div({style:{color:'rgba(255,255,255,.5)',fontSize:'11px',marginTop:'1px'}},'Команда бренда'),
+        ])
+      ]),
+      div({style:{display:'flex',alignItems:'center',gap:'20px'}},[
+        h('a',{href:'#types',style:{color:'rgba(255,255,255,.6)',fontSize:'13px',transition:'color .15s'},onMouseover:e=>e.target.style.color='#fff',onMouseout:e=>e.target.style.color='rgba(255,255,255,.6)'},'Типы задач'),
+        h('a',{href:'#help',style:{color:'rgba(255,255,255,.6)',fontSize:'13px',transition:'color .15s'},onMouseover:e=>e.target.style.color='#fff',onMouseout:e=>e.target.style.color='rgba(255,255,255,.6)'},'Когда к нам'),
+        btn({style:{background:'var(--bee-yellow)',color:'var(--bee-black)',fontWeight:'700',fontSize:'13px',padding:'8px 16px',transition:'background .15s'},onClick:()=>setState({page:'builder',step:0,animKey:Date.now()}),onMouseover:e=>e.target.style.background='var(--bee-yellow-dim)',onMouseout:e=>e.target.style.background='var(--bee-yellow)'},'Собрать бриф →'),
+      ]),
+    ])
+  ])
+
+  // Hero
+  const hero=div({style:{background:'var(--bee-black)',color:'#fff',overflow:'hidden',position:'relative'}},[
+    div({style:{position:'absolute',inset:'0',opacity:'.4'},className:'stripe-dark'},[]),
+    div({style:{maxWidth:'1100px',margin:'0 auto',padding:'60px 20px 80px',position:'relative'}},[
+      div({style:{maxWidth:'640px'},className:'anim-slide'},[
+        div({style:{display:'inline-flex',alignItems:'center',gap:'8px',marginBottom:'20px'}},[
+          div({style:{height:'12px',width:'32px',borderRadius:'2px'},className:'stripe-yellow'},[]),
+          span({style:{color:'var(--bee-yellow)',fontSize:'11px',fontWeight:'600',textTransform:'uppercase',letterSpacing:'.1em'}},'Команда бренда'),
+        ]),
+        h('h1',{style:{fontFamily:'var(--font-display)',fontSize:'clamp(28px,5vw,52px)',fontWeight:'900',lineHeight:'1.1',marginBottom:'20px',color:'#fff'}},'Соберите понятный бриф для команды бренда'),
+        h('p',{style:{color:'rgba(255,255,255,.7)',fontSize:'16px',lineHeight:'1.7',marginBottom:'8px'}},[
+          'Поможем превратить идею, запрос или ',
+          h('span',{style:{color:'var(--bee-yellow)'}},['"нам нужно что-то красивое"']),
+          ' в понятную задачу.',
+        ]),
+        h('p',{style:{color:'rgba(255,255,255,.35)',fontSize:'13px',marginBottom:'32px'}},'Не страшно, если задача пока не до конца сформулирована — мы поможем разложить её по полочкам.'),
+        div({style:{display:'flex',flexWrap:'wrap',gap:'10px'}},[
+          btn({style:{background:'var(--bee-yellow)',color:'var(--bee-black)',fontWeight:'700',padding:'14px 28px',fontSize:'15px',transition:'background .15s'},onClick:()=>setState({page:'builder',step:0,animKey:Date.now()}),onMouseover:e=>e.target.style.background='var(--bee-yellow-dim)',onMouseout:e=>e.target.style.background='var(--bee-yellow)'},'Собрать бриф →'),
+          h('a',{href:'#types',style:{border:'1px solid rgba(255,255,255,.3)',color:'rgba(255,255,255,.8)',fontWeight:'500',padding:'14px 28px',fontSize:'15px',transition:'all .15s',display:'inline-block'},onMouseover:e=>{e.target.style.borderColor='rgba(255,255,255,.6)';e.target.style.color='#fff'},onMouseout:e=>{e.target.style.borderColor='rgba(255,255,255,.3)';e.target.style.color='rgba(255,255,255,.8)'}},'Какие задачи мы берём'),
+        ]),
+        div({style:{marginTop:'48px',paddingTop:'24px',borderTop:'1px solid rgba(255,255,255,.1)',display:'flex',gap:'32px'}},[
+          ...[['12','шагов'],['6','типов задач'],['< 15 мин','на заполнение']].map(([n,l])=>div({},[
+            div({style:{fontFamily:'var(--font-display)',color:'var(--bee-yellow)',fontSize:'22px',fontWeight:'900'}},n),
+            div({style:{color:'rgba(255,255,255,.35)',fontSize:'11px',marginTop:'2px'}},l),
+          ]))
+        ]),
+      ])
+    ])
+  ])
+
+  // Task types
+  const typesSection=div({id:'types',style:{padding:'60px 0',background:'var(--bee-white)',borderTop:'1px solid var(--bee-border)'}},[
+    div({style:{maxWidth:'1100px',margin:'0 auto',padding:'0 20px'}},[
+      div({style:{marginBottom:'40px'}},[
+        div({style:{display:'flex',alignItems:'center',gap:'10px',marginBottom:'12px'}},[
+          div({style:{height:'8px',width:'24px'},className:'stripe-yellow'},[]),
+          span({style:{color:'var(--bee-gray-mid)',fontSize:'12px',fontWeight:'600',textTransform:'uppercase',letterSpacing:'.1em'}},'Что мы делаем'),
+        ]),
+        h('h2',{style:{fontFamily:'var(--font-display)',fontSize:'clamp(22px,4vw,36px)',fontWeight:'900',color:'var(--bee-black)',lineHeight:'1.2'}},'Какие задачи берёт команда бренда'),
+        h('p',{style:{color:'var(--bee-gray-dark)',fontSize:'14px',marginTop:'12px',maxWidth:'520px',lineHeight:'1.6'}},'Один проект может объединять несколько типов. Например, ивент + мерч или HR-кампания + цифровые материалы.'),
+      ]),
+      div({style:{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(260px,1fr))',gap:'14px'}},
+        TASK_TYPES.map((t,i)=>{
+          const card=div({style:{border:'1px solid var(--bee-border)',background:'var(--bee-white)',padding:'18px',transition:'border-color .15s',cursor:'default'},className:`anim-slide d${Math.min(i*100,400)}`},[
+            div({style:{display:'flex',alignItems:'flex-start',justifyContent:'space-between',marginBottom:'10px'}},[
+              span({style:{fontSize:'20px',color:'var(--bee-yellow)'}},t.icon),
+              div({style:{width:'22px',height:'22px',border:'1px solid var(--bee-border)',display:'flex',alignItems:'center',justifyContent:'center',transition:'all .15s'}},[
+                span({style:{fontSize:'11px',color:'var(--bee-gray-mid)'}},'→')
+              ]),
+            ]),
+            h('h3',{style:{fontWeight:'700',color:'var(--bee-black)',fontSize:'13px',marginBottom:'6px',lineHeight:'1.3'}},t.title),
+            h('p',{style:{color:'var(--bee-gray-mid)',fontSize:'11px',lineHeight:'1.5',marginBottom:'10px'}},t.desc),
+            div({style:{display:'flex',flexWrap:'wrap',gap:'5px'}},
+              t.tags.map(tag=>span({style:{fontSize:'10px',padding:'2px 7px',background:'var(--bee-gray)',color:'var(--bee-gray-dark)'}},tag))
+            ),
+          ])
+          card.addEventListener('mouseenter',()=>{card.style.borderColor='var(--bee-black)'})
+          card.addEventListener('mouseleave',()=>{card.style.borderColor='var(--bee-border)'})
+          return card
+        })
+      ),
+    ])
+  ])
+
+  // Help section
+  const helpSection=div({id:'help',style:{padding:'60px 0',background:'var(--bee-gray)',borderTop:'1px solid var(--bee-border)'}},[
+    div({style:{maxWidth:'1100px',margin:'0 auto',padding:'0 20px'}},[
+      div({style:{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'48px',alignItems:'start'}},[
+        div({},[
+          div({style:{display:'flex',alignItems:'center',gap:'10px',marginBottom:'12px'}},[
+            div({style:{height:'8px',width:'24px'},className:'stripe-yellow'},[]),
+            span({style:{color:'var(--bee-gray-mid)',fontSize:'12px',fontWeight:'600',textTransform:'uppercase',letterSpacing:'.1em'}},'Когда писать'),
+          ]),
+          h('h2',{style:{fontFamily:'var(--font-display)',fontSize:'clamp(20px,3vw,32px)',fontWeight:'900',color:'var(--bee-black)',lineHeight:'1.2',marginBottom:'16px'}},'Когда нужно идти в бренд'),
+          h('p',{style:{color:'var(--bee-gray-dark)',lineHeight:'1.6',marginBottom:'16px'}},'Команда бренда нужна не только для того, чтобы «сделать красиво». Мы помогаем сделать коммуникацию чёткой, последовательной и запоминающейся.'),
+          div({style:{background:'var(--bee-yellow-light)',borderLeft:'4px solid var(--bee-yellow)',padding:'14px',fontSize:'13px',color:'var(--bee-black)',lineHeight:'1.6'}},[
+            h('strong',{},'Если хочется просто красиво'),
+            ' — давайте разберёмся, зачем и для кого. Часто за запросом «сделайте красиво» стоит важная коммуникационная задача.',
+          ]),
+        ]),
+        div({},[
+          h('p',{style:{color:'var(--bee-gray-dark)',fontSize:'13px',marginBottom:'16px',fontWeight:'500'}},'Идите в бренд, если хотя бы одно из этих утверждений верно:'),
+          h('ul',{style:{listStyle:'none',display:'flex',flexDirection:'column',gap:'10px'}},
+            SITUATIONS.map(s=>h('li',{style:{display:'flex',alignItems:'flex-start',gap:'12px',fontSize:'13px',lineHeight:'1.5',color:'var(--bee-black)'}},[
+              span({style:{color:'var(--bee-yellow)',fontSize:'16px',flexShrink:'0',marginTop:'1px'}},'◉'),
+              span({},s),
+            ]))
+          ),
+          div({style:{marginTop:'28px',paddingTop:'20px',borderTop:'1px solid var(--bee-border)'}},[
+            h('p',{style:{color:'var(--bee-gray-mid)',fontSize:'13px',marginBottom:'12px'}},'Чем точнее вводные — тем быстрее команда бренда сможет помочь.'),
+            btn({style:{background:'var(--bee-black)',color:'#fff',fontWeight:'600',padding:'12px 22px',fontSize:'13px',transition:'all .15s'},onClick:()=>setState({page:'builder',step:0,animKey:Date.now()}),onMouseover:e=>{e.target.style.background='var(--bee-yellow)';e.target.style.color='var(--bee-black)'},onMouseout:e=>{e.target.style.background='var(--bee-black)';e.target.style.color='#fff'}},'Начать конструктор брифа →'),
+          ]),
+        ]),
+      ]),
+    ])
+  ])
+
+  // Footer
+  const footer=div({style:{background:'var(--bee-dark)',borderTop:'1px solid rgba(255,255,255,.1)',padding:'24px 20px'}},[
+    div({style:{maxWidth:'1100px',margin:'0 auto',display:'flex',alignItems:'center',justifyContent:'space-between',flexWrap:'wrap',gap:'12px'}},[
+      div({style:{display:'flex',alignItems:'center',gap:'10px'}},[
+        div({style:{width:'22px',height:'22px',flexShrink:'0'},className:'sphere'},[]),
+        div({},[
+          div({style:{fontFamily:'var(--font-display)',color:'var(--bee-yellow)',fontSize:'10px',fontWeight:'700',textTransform:'uppercase',letterSpacing:'.1em'}},'Beeline Brand'),
+          div({style:{color:'rgba(255,255,255,.35)',fontSize:'10px',marginTop:'2px'}},'Конструктор брифа'),
+        ]),
+      ]),
+      div({style:{color:'rgba(255,255,255,.25)',fontSize:'11px',lineHeight:'1.5'}},'Внутренний инструмент команды бренда Beeline. Для внешнего использования не предназначен.'),
+    ])
+  ])
+
+  app.appendChild(header)
+  app.appendChild(hero)
+  app.appendChild(typesSection)
+  app.appendChild(helpSection)
+  app.appendChild(footer)
+}
+
+// ─── BUILDER PAGE ──────────────────────────────────────────────────────────
+const STEP_TITLES=['Кто создаёт запрос','Что нужно создать','Зачем нужен проект','Аудитория','Тип проекта','Ключевая идея','Бренд-фреймворк','Материалы и форматы','Сроки и приоритет','Ограничения','Масштаб задачи','Готовый бриф']
+const TOTAL=12
+
+function renderBuilder(){
+  const {step,data}=STATE
+
+  // Header
+  const pct=Math.round(((step+1)/TOTAL)*100)
+  const header=div({style:{background:'var(--bee-black)',padding:'14px 20px'}},[
+    div({style:{maxWidth:'760px',margin:'0 auto'}},[
+      div({style:{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:'8px'}},[
+        span({style:{color:'var(--bee-yellow)',fontSize:'11px',fontWeight:'600',textTransform:'uppercase',letterSpacing:'.08em'}},`Шаг ${step+1} из ${TOTAL}`),
+        span({style:{color:'rgba(255,255,255,.4)',fontSize:'11px'}},STEP_TITLES[step]),
+      ]),
+      div({style:{background:'rgba(255,255,255,.1)',height:'3px',borderRadius:'2px'}},[
+        div({style:{background:'var(--bee-yellow)',height:'3px',width:pct+'%',transition:'width .5s ease-out',borderRadius:'2px'}},[])
+      ]),
+      div({style:{display:'flex',gap:'4px',marginTop:'6px'}},
+        Array.from({length:TOTAL},(_,i)=>div({style:{flex:'1',height:'2px',borderRadius:'1px',background:i<=step?'var(--bee-yellow)':'rgba(255,255,255,.15)',transition:'background .3s'}},[]))
+      ),
+    ])
+  ])
+
+  app.appendChild(header)
+
+  if(step===11){
+    // Result page
+    const wrap=div({style:{maxWidth:'760px',margin:'0 auto',padding:'24px 20px'},className:'anim-scale'},[])
+    renderResult(wrap)
+    app.appendChild(wrap)
+    return
+  }
+
+  const content=div({style:{maxWidth:'760px',margin:'0 auto',padding:'24px 20px'},className:'anim-slide'},[
+    // Step header
+    div({style:{display:'flex',alignItems:'flex-start',gap:'14px',marginBottom:'24px'}},[
+      div({style:{flexShrink:'0',width:'38px',height:'38px',background:'var(--bee-yellow)',display:'flex',alignItems:'center',justifyContent:'center',fontFamily:'var(--font-display)',fontWeight:'900',color:'var(--bee-black)',fontSize:'14px'}},String(step+1)),
+      div({},[
+        div({style:{color:'var(--bee-gray-mid)',fontSize:'11px',fontWeight:'600',textTransform:'uppercase',letterSpacing:'.08em',marginBottom:'3px'}},`Шаг ${step+1} из ${TOTAL}`),
+        h('h2',{style:{fontFamily:'var(--font-display)',fontSize:'clamp(18px,3vw,24px)',fontWeight:'700',color:'var(--bee-black)',lineHeight:'1.2'}},STEP_TITLES[step]),
+      ]),
+    ]),
+    // Step content
+    div({style:{border:'1px solid var(--bee-border)',background:'var(--bee-white)',padding:'24px',marginBottom:'20px'}},[
+      renderStep(step)
+    ]),
+    // Navigation
+    div({style:{display:'flex',alignItems:'center',justifyContent:'space-between',gap:'12px'},className:'no-print'},[
+      div({style:{display:'flex',alignItems:'center',gap:'10px'}},[
+        ...(step>0?[btn({style:{border:'1px solid var(--bee-border)',color:'var(--bee-black)',fontWeight:'600',padding:'10px 18px',fontSize:'13px',transition:'background .15s'},onClick:goBack,onMouseover:e=>e.target.style.background='var(--bee-gray)',onMouseout:e=>e.target.style.background='transparent'},'← Назад')]:[] ),
+        btn({style:{color:'var(--bee-gray-mid)',fontSize:'12px',padding:'4px',transition:'color .15s'},onClick:handleReset,onMouseover:e=>e.target.style.color='var(--bee-black)',onMouseout:e=>e.target.style.color='var(--bee-gray-mid)'},'Начать заново'),
+      ]),
+      btn({style:{background:'var(--bee-black)',color:'#fff',fontWeight:'700',padding:'12px 28px',fontSize:'13px',transition:'all .15s'},onClick:goNext,onMouseover:e=>{e.target.style.background='var(--bee-yellow)';e.target.style.color='var(--bee-black)'},onMouseout:e=>{e.target.style.background='var(--bee-black)';e.target.style.color='#fff'}},step===TOTAL-2?'Сгенерировать бриф →':'Далее →'),
+    ]),
+  ])
+  app.appendChild(content)
+}
+
+function goNext(){if(STATE.step<TOTAL-1){setState({step:STATE.step+1,animKey:Date.now()});window.scrollTo({top:0,behavior:'smooth'})}}
+function goBack(){if(STATE.step>0){setState({step:STATE.step-1,animKey:Date.now()});window.scrollTo({top:0,behavior:'smooth'})}}
+function handleReset(){if(confirm('Начать новый бриф? Все данные будут удалены.')){clear();setState({step:0,data:{...INITIAL},animKey:Date.now()})}}
+
+function renderStep(s){
+  const d=STATE.data
+  const u=(f,v)=>upd(f,v)
+  switch(s){
+    case 0: return step1()
+    case 1: return step2()
+    case 2: return step3()
+    case 3: return step4()
+    case 4: return step5()
+    case 5: return step6()
+    case 6: return step7()
+    case 7: return step8()
+    case 8: return step9()
+    case 9: return step10()
+    case 10: return step11()
+    default: return div({},[''])
+  }
+}
+
+function step1(){
+  return div({},[
+    hintBox('Ответьте так, как можете. Если чего-то нет — оставьте поле пустым.'),
+    grid2([
+      fieldGroup('Имя и фамилия',null,textInput('ownerName','Иван Иванов')),
+      fieldGroup('Команда / функция',null,textInput('ownerTeam','HR, Маркетинг, Продукт...')),
+      fieldGroup('Роль в проекте',null,textInput('ownerRole','Инициатор, менеджер проекта...')),
+      fieldGroup('Контакт для связи',null,textInput('ownerContact','Telegram, email...')),
+    ]),
+    fieldGroup('Есть ли рабочая группа?','Укажите, кто ещё участвует в принятии решений.',textInput('hasWorkingGroup','Да / нет, кто входит...')),
+    fieldGroup('Кто принимает финальное решение?',null,textInput('decisionMaker','Имя и роль согласующего')),
+    fieldGroup('Есть ли дедлайн по согласованию?',null,textInput('approvalDeadline','Конкретная дата или период')),
+  ])
+}
+
+function step2(){
+  return div({},[
+    hintBox('Чем точнее вводные — тем быстрее команда бренда сможет помочь.'),
+    fieldGroup('Опишите идею своими словами','Не нужно формулировать идеально — расскажите, как вы сами это понимаете.',textarea('ideaDescription','Хотим сделать...',4)),
+    fieldGroup('Что послужило поводом для этого проекта?',null,textarea('projectTrigger','Предстоящее событие, бизнес-задача, конкурент...')),
+    fieldGroup('Это новая задача или развитие существующей?',null,radioGroup('isNewProject',[{value:'new',label:'Новая задача, с нуля'},{value:'evolve',label:'Развитие или обновление существующего'},{value:'support',label:'Поддержка уже запущенного'}])),
+    fieldGroup('Есть ли уже рабочее название проекта?',null,textInput('projectName','Не обязательно — можно без названия')),
+    fieldGroup('На каком этапе сейчас находится задача?',null,radioGroup('projectStage',[{value:'idea',label:'Только идея'},{value:'concept',label:'Есть черновая концепция'},{value:'brief',label:'Есть готовый бриф'},{value:'design',label:'Есть дизайн, нужна доработка'},{value:'live',label:'Проект уже запущен, нужна поддержка бренда'}])),
+  ])
+}
+
+function step3(){
+  return div({},[
+    hintBox('Если хочется «просто красиво» — давайте разберёмся, зачем и для кого.'),
+    fieldGroup('Какую бизнес-цель решает проект?',null,textarea('businessGoal','Повысить вовлечённость, привлечь кандидатов, увеличить знание продукта...')),
+    fieldGroup('Какую коммуникационную цель?',null,textarea('commGoal','Рассказать о ценностях, донести преимущество, сформировать образ...')),
+    fieldGroup('Что должна сделать аудитория после контакта с проектом?',null,textarea('desiredAction','Зайти на сайт, подать заявку, поделиться, запомнить...')),
+    fieldGroup('Что должно измениться после запуска?',null,textarea('expectedChange','Увеличится охват, изменится восприятие, вырастут продажи...')),
+    fieldGroup('Почему это важно именно сейчас?',null,textarea('whyNow','Контекст: сезон, событие, конкурентная ситуация...')),
+    fieldGroup('Как выглядит успех?',null,textarea('successCriteria','KPI, качественный результат, обратная связь от аудитории...')),
+  ])
+}
+
+function step4(){
+  return div({},[
+    fieldGroup('Основная аудитория','Выберите одну или несколько.',checkboxGroup('targetAudience',[
+      {value:'employees',label:'Сотрудники'},{value:'candidates',label:'Кандидаты'},
+      {value:'customers',label:'Клиенты'},{value:'partners',label:'Партнёры'},
+      {value:'mass',label:'Широкая аудитория'},{value:'b2b',label:'B2B-аудитория'},
+      {value:'top',label:'Топ-менеджмент'},{value:'local',label:'Локальная команда'},
+      {value:'other',label:'Другое'},
+    ],2)),
+    fieldGroup('Что аудитория уже знает о теме?',null,textarea('audienceKnowledge','Осведомлены, частично знакомы, ничего не знают...')),
+    fieldGroup('Что аудитория чувствует сейчас?',null,textarea('audienceFeelNow','Недоверие, любопытство, безразличие, усталость...')),
+    fieldGroup('Что должна чувствовать аудитория после проекта?',null,textarea('audienceFeelAfter','Гордость, доверие, вдохновение, желание попробовать...')),
+    fieldGroup('Есть ли инсайт об аудитории?','Что-то важное, что знаете о ней — привычка, страх, мотив.',textarea('audienceInsight','Они не читают длинные тексты. Доверяют коллегам больше, чем компании...')),
+    fieldGroup('Есть ли барьеры, страхи или заблуждения?',null,textarea('audienceBarriers','Не верят обещаниям, боятся перемен, уже видели похожее...')),
+  ])
+}
+
+function step5(){
+  const d=STATE.data
+  const suggestions=classify(d)
+  const PT=[
+    {type:'merch',label:'Мерч',desc:'Подарки, сувениры, форма, welcome-пакеты',icon:'◻'},
+    {type:'image',label:'Имидж / репутация',desc:'Спецпроекты, коллаборации, PR',icon:'◉'},
+    {type:'product',label:'Продуктовая коммуникация',desc:'Реклама продуктов и сервисов',icon:'▣'},
+    {type:'campaign',label:'Рекламная кампания',desc:'Большие идеи, digital, OOH',icon:'◈'},
+    {type:'hr',label:'HR / EVP / культура',desc:'Внутренние коммуникации, бренд работодателя',icon:'◈'},
+    {type:'event',label:'Мероприятие',desc:'Ивенты, активации, офлайн',icon:'◎'},
+  ]
+
+  const cards=div({style:{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'10px',marginBottom:'20px'}},
+    PT.map(({type,label,desc,icon})=>{
+      const sel=d.projectTypes.includes(type)
+      const card=div({style:{
+        textAlign:'left',padding:'14px',border:`2px solid ${sel?'var(--bee-black)':'var(--bee-border)'}`,
+        background:sel?'var(--bee-yellow)':'var(--bee-white)',cursor:'pointer',transition:'all .15s'
+      }},[
+        div({style:{display:'flex',alignItems:'flex-start',justifyContent:'space-between'}},[
+          span({style:{fontSize:'18px',color:sel?'var(--bee-black)':'var(--bee-yellow)'}},icon),
+          sel?span({style:{fontSize:'11px',background:'var(--bee-black)',color:'var(--bee-yellow)',padding:'1px 6px',fontWeight:'700'}},'✓'):span({},''),
+        ]),
+        div({style:{fontWeight:'700',fontSize:'13px',marginTop:'8px',color:'var(--bee-black)'}},label),
+        div({style:{fontSize:'11px',marginTop:'3px',color:sel?'rgba(26,26,26,.7)':'var(--bee-gray-mid)'}},desc),
+      ])
+      card.addEventListener('click',()=>{
+        const cur=STATE.data.projectTypes
+        upd('projectTypes',cur.includes(type)?cur.filter(t=>t!==type):[...cur,type])
+      })
+      return card
+    })
+  )
+
+  const children=[
+    h('p',{style:{fontSize:'13px',color:'var(--bee-gray-dark)',marginBottom:'16px',lineHeight:'1.6'}},'На основе ваших предыдущих ответов мы предлагаем типы проекта. Вы можете выбрать несколько — один проект часто сочетает несколько направлений.'),
+  ]
+
+  if(suggestions.length>0){
+    const applyBtn=btn({style:{fontSize:'11px',fontWeight:'600',color:'rgba(26,26,26,.6)',textDecoration:'underline',cursor:'pointer',background:'none',border:'none'},onClick:()=>upd('projectTypes',suggestions)},'Выбрать все')
+    children.push(div({style:{background:'var(--bee-yellow-light)',border:'1px solid var(--bee-yellow)',padding:'12px 14px',marginBottom:'16px',display:'flex',alignItems:'flex-start',justifyContent:'space-between',gap:'12px'}},[
+      div({},[
+        div({style:{fontSize:'10px',fontWeight:'600',color:'rgba(26,26,26,.5)',textTransform:'uppercase',letterSpacing:'.04em',marginBottom:'6px'}},'Система предлагает:'),
+        div({style:{display:'flex',flexWrap:'wrap',gap:'6px'}},suggestions.map(t=>span({style:{background:'var(--bee-yellow)',color:'var(--bee-black)',fontSize:'11px',fontWeight:'600',padding:'2px 8px'}},PT_LABELS[t]))),
+      ]),
+      applyBtn,
+    ]))
+  }
+
+  children.push(cards)
+
+  // Dynamic questions
+  if(d.projectTypes.includes('merch')){
+    children.push(sectionDivider('Мерч — уточняющие вопросы'))
+    children.push(fieldGroup('Для кого мерч?',null,textInput('merchFor','Сотрудники, клиенты, партнёры...')))
+    children.push(fieldGroup('Повод или контекст',null,textInput('merchOccasion','День рождения компании, ивент, онбординг...')))
+    children.push(fieldGroup('Тип мерча',null,textInput('merchType','Подарок, welcome-пак, награда, сувенир...')))
+    children.push(fieldGroup('Как и где будут использовать?',null,textInput('merchUsage','В офисе, на улице, на мероприятии...')))
+    children.push(grid2([
+      fieldGroup('Эффект wow или практичность?',null,textInput('merchWow','Wow / Практично / Оба варианта')),
+      fieldGroup('Бюджет',null,textInput('merchBudget','Сумма или диапазон')),
+    ]))
+  }
+  if(d.projectTypes.includes('hr')){
+    children.push(sectionDivider('HR / EVP / культура — уточняющие вопросы'))
+    children.push(fieldGroup('Для кого этот проект?',null,radioGroup('hrAudience',[{value:'employees',label:'Для сотрудников'},{value:'candidates',label:'Для кандидатов'},{value:'both',label:'Для обеих групп'}])))
+    children.push(fieldGroup('Связь с EVP',null,textarea('hrEVP','Какой аспект EVP затрагивает проект?')))
+    children.push(fieldGroup('Связь с платформой «Слово за тобой»',null,textInput('hrSlovo','Прямая / через ценности / не связан')))
+    children.push(fieldGroup('Где будет жить проект?',null,textInput('hrChannels','Портал, email, офис, ивент, мерч...')))
+  }
+  if(d.projectTypes.includes('event')){
+    children.push(sectionDivider('Мероприятие — уточняющие вопросы'))
+    children.push(grid2([
+      fieldGroup('Для кого мероприятие?',null,textInput('eventFor','Сотрудники, клиенты, партнёры...')),
+      fieldGroup('Цель мероприятия',null,textInput('eventGoal','Мотивация, нетворкинг, информирование...')),
+    ]))
+    children.push(fieldGroup('Настроение / атмосфера',null,textInput('eventMood','Праздничная, деловая, вдохновляющая...')))
+    children.push(fieldGroup('Нужна ли визуальная айдентика ивента?',null,radioGroup('eventVisualID',[{value:'yes',label:'Да, полноценная'},{value:'template',label:'Адаптация брендбука'},{value:'no',label:'Нет'}])))
+    children.push(fieldGroup('Что должны унести участники?',null,textarea('eventTakeaway','Впечатление, информация, вдохновение, физический предмет...')))
+  }
+  if(d.projectTypes.includes('campaign')){
+    children.push(sectionDivider('Рекламная кампания — уточняющие вопросы'))
+    children.push(fieldGroup('Главное сообщение кампании',null,textarea('campaignMessage','Одна ключевая мысль...')))
+    children.push(grid2([
+      fieldGroup('Период кампании',null,textInput('campaignPeriod','Сроки флайта')),
+      fieldGroup('Масштаб',null,radioGroup('campaignScale',[{value:'local',label:'Локальный'},{value:'internal',label:'Внутренний'},{value:'federal',label:'Федеральный'}])),
+    ]))
+    children.push(fieldGroup('KPI кампании',null,textInput('campaignKPIs','Охват, конверсия, знание, продажи...')))
+  }
+  if(d.projectTypes.includes('product')){
+    children.push(sectionDivider('Продуктовая коммуникация — уточняющие вопросы'))
+    children.push(grid2([
+      fieldGroup('Продукт или сервис',null,textInput('productName','Название тарифа / услуги')),
+      fieldGroup('Ключевое преимущество',null,textInput('productBenefit','Что важно донести?')),
+    ]))
+    children.push(fieldGroup('Какой барьер нужно снять?',null,textarea('productBarrier','Не знают, не верят, не понимают зачем...')))
+  }
+  if(d.projectTypes.includes('image')){
+    children.push(sectionDivider('Имидж / репутация — уточняющие вопросы'))
+    children.push(fieldGroup('Какую роль должен сыграть проект для бренда?',null,textarea('imageRole','Укрепить доверие, выйти в новый контекст...')))
+    children.push(fieldGroup('Какую сторону Beeline должен раскрыть?',null,textarea('imageBrand','Честный, человечный, городской, смелый...')))
+    children.push(fieldGroup('PR-потенциал проекта',null,textarea('imagePR','Медиа-поводы, охваты, публикации...')))
+  }
+
+  return div({},children)
+}
+
+function step6(){
+  return div({},[
+    hintBox('Попробуйте сформулировать суть проекта максимально просто — это поможет проверить, насколько чётко вы понимаете задачу.'),
+    fieldGroup('Опишите проект в одном предложении',null,textarea('coreSentence','Мы создаём... для... чтобы...')),
+    grid2([
+      fieldGroup('Если проект — это эмоция, что это?',null,textInput('coreEmotion','Радость, гордость, удивление, уверенность...')),
+      fieldGroup('Если проект — это действие, что это?',null,textInput('coreAction','Открыть, соединить, вдохновить, признать...')),
+    ]),
+    fieldGroup('Что самое важное нужно сохранить?',null,textarea('mustPreserve','Что должно остаться неизменным в концепции?')),
+    fieldGroup('Что нельзя потерять?',null,textInput('mustNotLose','Смысл, тон, ощущение, элемент...')),
+    fieldGroup('Что точно не нужно делать?',null,textarea('mustNotDo','Избегать, запрещено, не подходит...')),
+    fieldGroup('Есть ли референсы?','Ссылки, примеры, скриншоты — всё что вдохновляет.',textarea('references','Ссылки, имена проектов, бренды...')),
+    grid2([
+      fieldGroup('Что нравится в референсах?',null,textarea('refsLike','Цвет, ощущение, подход, идея...')),
+      fieldGroup('Что не нравится?',null,textarea('refsDislike','Что отталкивает или кажется лишним...')),
+    ]),
+  ])
+}
+
+function step7(){
+  return div({},[
+    fieldGroup('Как проект должен быть связан с брендом Beeline?',null,radioGroup('brandConnection',[
+      {value:'basic',label:'Использовать базовый брендбук'},
+      {value:'subidentity',label:'Создать отдельную суб-айдентику'},
+      {value:'adapt',label:'Адаптировать существующий стиль'},
+      {value:'check',label:'Проверить, подходит ли идея бренду'},
+      {value:'consult',label:'Только бренд-консультация'},
+    ])),
+    fieldGroup('Какие элементы бренда использовать?','Выберите всё применимое.',checkboxGroup('brandElements',[
+      {value:'logo',label:'Логотип'},{value:'stripes',label:'Полосы'},{value:'sphere',label:'Сфера'},
+      {value:'palette',label:'Жёлто-чёрная палитра'},{value:'pattern',label:'Фирменный паттерн'},
+      {value:'tov',label:'Tone of voice'},{value:'evp',label:'EVP'},
+      {value:'slovo',label:'«Слово за тобой»'},{value:'offline',label:'«Билайн за офлайн»'},{value:'other',label:'Другое'},
+    ],2)),
+    fieldGroup('Насколько виден должен быть бренд?',null,radioGroup('brandVisibility',[
+      {value:'invisible',label:'Почти невидим'},{value:'subtle',label:'Ненавязчиво'},
+      {value:'visible',label:'Заметно'},{value:'bright',label:'Очень ярко'},{value:'max',label:'Максимально брендировано'},
+    ])),
+  ])
+}
+
+function step8(){
+  return div({},[
+    fieldGroup('Какие материалы нужны?','Можно выбрать несколько.',checkboxGroup('deliverables',[
+      {value:'pres',label:'Презентация'},{value:'kv',label:'Кей-визуал'},{value:'landing',label:'Лендинг'},
+      {value:'banners',label:'Баннеры'},{value:'email',label:'Email'},{value:'social',label:'Посты соцсетей'},
+      {value:'ooh',label:'Наружная реклама'},{value:'office',label:'Офисный брендинг'},{value:'nav',label:'Навигация'},
+      {value:'merch',label:'Мерч'},{value:'video',label:'Видео'},{value:'animation',label:'Анимация'},
+      {value:'illustration',label:'Иллюстрации'},{value:'templates',label:'Шаблоны'},{value:'guide',label:'Гайдлайн'},
+      {value:'certs',label:'Грамоты'},{value:'badges',label:'Бейджи'},{value:'event_brand',label:'Ивент-брендинг'},{value:'other',label:'Другое'},
+    ],2)),
+    fieldGroup('Известны ли размеры или форматы?',null,textInput('formatsKnown','Форматы, разрешения, ориентация...')),
+    fieldGroup('Где будут использоваться материалы?',null,textarea('materialsUsage','Каналы, площадки, контексты использования...')),
+    fieldGroup('Нужны ли адаптации?',null,textInput('needsAdaptations','Для каких платформ, языков, форматов...')),
+    fieldGroup('Кто будет поддерживать материалы после запуска?',null,textInput('materialsMaintainer','Команда, подрядчик, никто...')),
+  ])
+}
+
+function step9(){
+  return div({},[
+    grid2([
+      fieldGroup('Когда нужен первый черновик?',null,dateInput('firstDraftDate')),
+      fieldGroup('Финальный дедлайн',null,dateInput('finalDeadline')),
+    ]),
+    fieldGroup('Почему именно эта дата?',null,textInput('whyThisDate','Мероприятие, запуск, рассылка, тендер...')),
+    fieldGroup('Есть ли внешняя зависимость?',null,textInput('externalDependency','Запуск продукта, ивент, СМИ, производство...')),
+    fieldGroup('Насколько срочная задача?',null,radioGroup('urgency',[
+      {value:'normal',label:'Можно планировать в штатном режиме'},{value:'soon',label:'Желательно быстро'},
+      {value:'urgent',label:'Срочно'},{value:'burning',label:'Горит'},
+    ])),
+    fieldGroup('Что будет, если не уложиться в срок?',null,textarea('deadlineRisk','Последствия для проекта, бизнеса, команды...')),
+  ])
+}
+
+function step10(){
+  return div({},[
+    hintBox('Не нужно знать все ответы — укажите то, что известно.'),
+    grid2([
+      fieldGroup('Бюджет',null,textInput('budget','Сумма или диапазон')),
+      fieldGroup('Юридические ограничения',null,textInput('legalLimits','Регуляторика, запреты, согласования...')),
+      fieldGroup('Технические ограничения',null,textInput('techLimits','CMS, форматы файлов, производство...')),
+      fieldGroup('Ограничения по tone of voice',null,textInput('tovLimits','Что нельзя говорить, какой тон недопустим...')),
+      fieldGroup('Обязательные элементы',null,textInput('mandatoryElements','Логотип, слоган, legal...')),
+      fieldGroup('Запрещённые элементы',null,textInput('forbiddenElements','Цвета, образы, слова...')),
+    ]),
+    fieldGroup('Кто согласует результат?',null,textInput('approvalProcess','Цепочка согласования, ключевые стейкхолдеры...')),
+    fieldGroup('Есть ли уже подрядчики?',null,textInput('existingContractors','Агентство, фрилансер, типография...')),
+    fieldGroup('Есть ли брендбуки, гайды или предыдущие материалы?',null,textarea('existingMaterials','Ссылки или описание существующих материалов...')),
+  ])
+}
+
+function step11(){
+  const d=STATE.data
+  const result=estimateScale(d)
+  const SCALE_COLS={XS:'#9B9B98',S:'#4A4A47',M:'#FFD400',L:'#D4AE00',XL:'#1A1A1A'}
+  const col=SCALE_COLS[result.scale]||'#FFD400'
+  return div({},[
+    h('p',{style:{fontSize:'13px',color:'var(--bee-gray-dark)',marginBottom:'20px',lineHeight:'1.6'}},'На основе ваших ответов система оценила масштаб задачи. Это предварительная оценка — команда бренда уточнит её на первом колле.'),
+    div({style:{border:`2px solid ${col}`,padding:'20px',marginBottom:'20px'},className:'anim-scale'},[
+      div({style:{display:'flex',alignItems:'center',gap:'16px',marginBottom:'12px'}},[
+        div({style:{fontFamily:'var(--font-display)',fontSize:'48px',fontWeight:'900',color:col,lineHeight:'1'}},result.scale),
+        div({},[
+          div({style:{fontWeight:'700',fontSize:'16px',color:'var(--bee-black)'}},result.label),
+          div({style:{fontSize:'12px',color:'var(--bee-gray-mid)',marginTop:'4px'}},result.reason),
+        ]),
+      ]),
+    ]),
+    div({style:{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'16px'}},[
+      div({},[
+        div({style:{fontSize:'11px',fontWeight:'600',color:'var(--bee-gray-mid)',textTransform:'uppercase',letterSpacing:'.05em',marginBottom:'10px'}},'Возможные материалы'),
+        h('ul',{style:{listStyle:'none',display:'flex',flexDirection:'column',gap:'6px'}},
+          result.materials.map(m=>h('li',{style:{display:'flex',alignItems:'flex-start',gap:'8px',fontSize:'13px',color:'var(--bee-black)'}},[span({style:{color:'var(--bee-yellow)',marginTop:'1px'}},'◈'),span({},m)]))
+        ),
+      ]),
+      div({},[
+        div({style:{fontSize:'11px',fontWeight:'600',color:'var(--bee-gray-mid)',textTransform:'uppercase',letterSpacing:'.05em',marginBottom:'10px'}},'Возможные этапы работы'),
+        h('ol',{style:{listStyle:'none',display:'flex',flexDirection:'column',gap:'6px'}},
+          result.stages.map((s,i)=>h('li',{style:{display:'flex',alignItems:'flex-start',gap:'8px',fontSize:'13px',color:'var(--bee-black)'}},[span({style:{fontSize:'11px',color:'var(--bee-gray-mid)',fontWeight:'600',minWidth:'16px',marginTop:'1px'}},`${i+1}.`),span({},s)]))
+        ),
+      ]),
+    ]),
+    div({style:{marginTop:'16px',background:'var(--bee-gray)',padding:'14px',fontSize:'12px',color:'var(--bee-gray-dark)',lineHeight:'1.6'}},'Не нашли свой масштаб или кажется, что оценка неточная? Нажмите «Далее» — команда бренда уточнит всё на первом созвоне.'),
+  ])
+}
+
+function renderResult(container){
+  const d=STATE.data
+  const scale=estimateScale(d)
+
+  function briefRow(label,value){
+    if(!value||(Array.isArray(value)&&value.length===0))return null
+    const text=Array.isArray(value)?value.join(', '):value
+    if(!text.trim())return null
+    return div({style:{borderBottom:'1px solid rgba(255,255,255,.08)',padding:'10px 0',display:'flex',gap:'12px'}},[
+      span({style:{color:'rgba(255,255,255,.35)',fontSize:'10px',fontWeight:'600',textTransform:'uppercase',letterSpacing:'.05em',width:'120px',flexShrink:'0',marginTop:'2px'}},label),
+      span({style:{color:'rgba(255,255,255,.85)',fontSize:'12px',lineHeight:'1.6',flex:'1'}},text),
+    ])
+  }
+  function briefSection(title,rows){
+    const validRows=rows.filter(Boolean)
+    if(validRows.length===0)return null
+    return div({style:{marginBottom:'24px'}},[
+      div({style:{display:'flex',alignItems:'center',gap:'10px',marginBottom:'10px'}},[
+        div({style:{height:'8px',width:'20px',flexShrink:'0'},className:'stripe-yellow'},[]),
+        span({style:{color:'var(--bee-yellow)',fontSize:'10px',fontWeight:'700',textTransform:'uppercase',letterSpacing:'.08em'}},title),
+      ]),
+      div({style:{marginLeft:'30px'}},validRows),
+    ])
+  }
+
+  function getMissing(){
+    const m=[]
+    if(!d.ownerName)m.push('Имя автора запроса')
+    if(!d.ideaDescription)m.push('Описание идеи')
+    if(!d.businessGoal&&!d.commGoal)m.push('Цель проекта')
+    if(d.targetAudience.length===0)m.push('Аудитория')
+    if(d.projectTypes.length===0)m.push('Тип проекта')
+    if(!d.coreSentence)m.push('Суть проекта в одном предложении')
+    if(d.deliverables.length===0)m.push('Необходимые материалы')
+    if(!d.finalDeadline&&!d.firstDraftDate)m.push('Сроки')
+    return m
+  }
+  function getRecs(){
+    const r=[]
+    if(!d.businessGoal&&!d.commGoal)r.push('Уточнить бизнес- и коммуникационную цель проекта')
+    if(!d.successCriteria)r.push('Договориться, как выглядит успех и что является KPI')
+    if(d.targetAudience.length===0)r.push('Определить основную аудиторию проекта')
+    if(!d.brandConnection)r.push('Обсудить, как проект должен быть связан с брендом Beeline')
+    if(!d.budget)r.push('Прояснить бюджетные рамки или хотя бы порядок сумм')
+    if(!d.approvalProcess)r.push('Уточнить цепочку согласования и финального ЛПР')
+    if(d.projectTypes.length===0)r.push('Определиться с типом проекта — это влияет на состав команды и этапы работы')
+    return r
+  }
+
+  const getBriefText=()=>{
+    const lines=[
+      '═══════════════════════════════════════════',
+      'БРИФ ДЛЯ КОМАНДЫ БРЕНДА BEELINE',
+      '═══════════════════════════════════════════','',
+      `Название проекта: ${d.projectName||'(не указано)'}`,
+      `Автор запроса: ${d.ownerName} — ${d.ownerTeam}`,
+      `Роль: ${d.ownerRole}`,`Контакт: ${d.ownerContact}`,`Согласующий: ${d.decisionMaker}`,'',
+      `Тип проекта: ${d.projectTypes.map(t=>PT_LABELS[t]).join(', ')||'(не выбран)'}`,
+      `Масштаб: ${scale.label}`,'',
+      '─── ОПИСАНИЕ ───────────────────────────────',d.ideaDescription,'',
+      '─── ЦЕЛИ ───────────────────────────────────',
+      `Бизнес-цель: ${d.businessGoal}`,`Коммуникационная цель: ${d.commGoal}`,
+      `Желаемое действие: ${d.desiredAction}`,`Как выглядит успех: ${d.successCriteria}`,'',
+      '─── АУДИТОРИЯ ──────────────────────────────',
+      `Основная: ${d.targetAudience.map(a=>AUD_LABELS[a]||a).join(', ')}`,
+      `Инсайт: ${d.audienceInsight}`,'',
+      '─── КЛЮЧЕВАЯ ИДЕЯ ──────────────────────────',
+      `Суть: ${d.coreSentence}`,`Нельзя потерять: ${d.mustNotLose}`,`Не делать: ${d.mustNotDo}`,
+      `Референсы: ${d.references}`,'',
+      '─── БРЕНД ──────────────────────────────────',
+      `Связь с брендом: ${d.brandConnection}`,
+      `Элементы: ${d.brandElements.map(e=>BE_LABELS[e]||e).join(', ')}`,
+      `Видимость: ${VIS_LABELS[d.brandVisibility]||d.brandVisibility}`,'',
+      '─── МАТЕРИАЛЫ ──────────────────────────────',
+      `Нужны: ${d.deliverables.map(dl=>DL_LABELS[dl]||dl).join(', ')}`,'',
+      '─── СРОКИ ──────────────────────────────────',
+      `Первый черновик: ${fmtDate(d.firstDraftDate)}`,
+      `Финальный дедлайн: ${fmtDate(d.finalDeadline)}`,
+      `Срочность: ${URG_LABELS[d.urgency]||d.urgency}`,'',
+      '─── ОГРАНИЧЕНИЯ ────────────────────────────',
+      `Бюджет: ${d.budget}`,`Согласование: ${d.approvalProcess}`,'',
+      '═══════════════════════════════════════════',
+    ]
+    return lines.filter(l=>l!==undefined).join('\n')
+  }
+
+  const handleCopy=async()=>{try{await navigator.clipboard.writeText(getBriefText());alert('Бриф скопирован в буфер обмена')}catch{alert('Не удалось скопировать. Используйте Ctrl+A + Ctrl+C.')}}
+
+  // Header
+  container.appendChild(div({style:{background:'var(--bee-black)',color:'#fff',padding:'24px',marginBottom:'8px',position:'relative',overflow:'hidden'}},[
+    div({style:{position:'absolute',inset:'0',opacity:'.3'},className:'stripe-dark'},[]),
+    div({style:{position:'relative'}},[
+      div({style:{display:'flex',alignItems:'center',gap:'8px',marginBottom:'12px'}},[
+        div({style:{height:'8px',width:'20px'},className:'stripe-yellow'},[]),
+        span({style:{color:'var(--bee-yellow)',fontSize:'11px',fontWeight:'600',textTransform:'uppercase',letterSpacing:'.08em'}},'Готовый бриф'),
+      ]),
+      h('h2',{style:{fontFamily:'var(--font-display)',fontSize:'clamp(18px,3vw,28px)',fontWeight:'900',color:'#fff',marginBottom:'10px'}},d.projectName||'Без названия'),
+      div({style:{display:'flex',flexWrap:'wrap',gap:'6px',marginBottom:'12px'}},[
+        ...d.projectTypes.map(t=>span({style:{background:'var(--bee-yellow)',color:'var(--bee-black)',fontSize:'11px',fontWeight:'600',padding:'2px 8px'}},PT_LABELS[t])),
+        span({style:{fontSize:'11px',fontWeight:'600',padding:'2px 8px',border:'1px solid #FFD400',color:'#FFD400'}},`${scale.scale} — ${(scale.label.split('—')[1]||scale.scale).trim()}`),
+      ]),
+      div({style:{fontSize:'11px',color:'rgba(255,255,255,.35)'}},[
+        d.ownerName&&span({},d.ownerName),
+        d.ownerTeam&&span({},` · ${d.ownerTeam}`),
+        d.finalDeadline&&span({},` · Дедлайн: ${fmtDate(d.finalDeadline)}`),
+      ]),
+    ]),
+  ]))
+
+  // Action buttons
+  container.appendChild(div({style:{display:'flex',flexWrap:'wrap',gap:'8px',marginBottom:'20px'},className:'no-print'},[
+    btn({style:{background:'var(--bee-yellow)',color:'var(--bee-black)',fontWeight:'700',fontSize:'13px',padding:'10px 20px',transition:'background .15s'},onClick:handleCopy,onMouseover:e=>e.target.style.background='var(--bee-yellow-dim)',onMouseout:e=>e.target.style.background='var(--bee-yellow)'},'Скопировать бриф'),
+    btn({style:{border:'1px solid var(--bee-border)',color:'var(--bee-black)',fontWeight:'600',fontSize:'13px',padding:'10px 20px',transition:'background .15s'},onClick:()=>window.print(),onMouseover:e=>e.target.style.background='var(--bee-gray)',onMouseout:e=>e.target.style.background='transparent'},'Скачать / Печать'),
+    btn({style:{border:'1px solid var(--bee-border)',color:'var(--bee-black)',fontWeight:'600',fontSize:'13px',padding:'10px 20px',transition:'background .15s'},onClick:goBack,onMouseover:e=>e.target.style.background='var(--bee-gray)',onMouseout:e=>e.target.style.background='transparent'},'← Редактировать'),
+    btn({style:{color:'var(--bee-gray-mid)',fontSize:'13px',padding:'10px 20px',transition:'color .15s'},onClick:handleReset,onMouseover:e=>e.target.style.color='var(--bee-black)',onMouseout:e=>e.target.style.color='var(--bee-gray-mid)'},'Новый бриф'),
+  ]))
+
+  // Brief content
+  const content=div({style:{background:'var(--bee-black)',color:'#fff',padding:'24px'}},[])
+  const secs=[
+    briefSection('Автор запроса',[briefRow('Имя',d.ownerName),briefRow('Команда',d.ownerTeam),briefRow('Роль',d.ownerRole),briefRow('Контакт',d.ownerContact),briefRow('Согласующий',d.decisionMaker)]),
+    briefSection('Описание задачи',[briefRow('Идея',d.ideaDescription),briefRow('Повод',d.projectTrigger),briefRow('Почему сейчас',d.whyNow)]),
+    briefSection('Цели проекта',[briefRow('Бизнес-цель',d.businessGoal),briefRow('Коммуникационная цель',d.commGoal),briefRow('Действие аудитории',d.desiredAction),briefRow('Что изменится',d.expectedChange),briefRow('Успех выглядит как',d.successCriteria)]),
+    briefSection('Аудитория',[briefRow('Основная',d.targetAudience.map(a=>AUD_LABELS[a]||a)),briefRow('Что знают',d.audienceKnowledge),briefRow('Чувствуют сейчас',d.audienceFeelNow),briefRow('Должны почувствовать',d.audienceFeelAfter),briefRow('Инсайт',d.audienceInsight),briefRow('Барьеры',d.audienceBarriers)]),
+    briefSection('Ключевая идея',[briefRow('Суть',d.coreSentence),briefRow('Эмоция',d.coreEmotion),briefRow('Действие',d.coreAction),briefRow('Сохранить',d.mustPreserve),briefRow('Не потерять',d.mustNotLose),briefRow('Не делать',d.mustNotDo),briefRow('Референсы',d.references),briefRow('Нравится',d.refsLike),briefRow('Не нравится',d.refsDislike)]),
+    briefSection('Бренд-фреймворк',[briefRow('Связь с брендом',d.brandConnection),briefRow('Элементы',d.brandElements.map(e=>BE_LABELS[e]||e)),briefRow('Видимость',VIS_LABELS[d.brandVisibility])]),
+    briefSection('Материалы',[briefRow('Нужны',d.deliverables.map(dl=>DL_LABELS[dl]||dl)),briefRow('Форматы',d.formatsKnown),briefRow('Где используются',d.materialsUsage),briefRow('Адаптации',d.needsAdaptations),briefRow('Поддержка после',d.materialsMaintainer)]),
+    briefSection('Сроки',[briefRow('Первый черновик',fmtDate(d.firstDraftDate)),briefRow('Финал',fmtDate(d.finalDeadline)),briefRow('Срочность',URG_LABELS[d.urgency]),briefRow('Риск переноса',d.deadlineRisk)]),
+    briefSection('Ограничения',[briefRow('Бюджет',d.budget),briefRow('Юридические',d.legalLimits),briefRow('Технические',d.techLimits),briefRow('Обязательные',d.mandatoryElements),briefRow('Запрещённые',d.forbiddenElements),briefRow('Согласование',d.approvalProcess),briefRow('Подрядчики',d.existingContractors),briefRow('Есть материалы',d.existingMaterials)]),
+  ].filter(Boolean)
+  secs.forEach(s=>content.appendChild(s))
+
+  const missing=getMissing()
+  if(missing.length>0){
+    content.appendChild(div({style:{border:'1px solid rgba(255,255,255,.2)',padding:'16px',marginBottom:'16px'}},[
+      div({style:{display:'flex',alignItems:'center',gap:'8px',marginBottom:'8px'}},[
+        span({style:{color:'var(--bee-yellow)',fontSize:'14px'}},'◎'),
+        span({style:{color:'var(--bee-yellow)',fontSize:'10px',fontWeight:'700',textTransform:'uppercase',letterSpacing:'.08em'}},'Что нужно уточнить'),
+      ]),
+      h('p',{style:{color:'rgba(255,255,255,.4)',fontSize:'11px',marginBottom:'10px',lineHeight:'1.5'}},'Эти поля не заполнены. Бриф можно отправить и сейчас — команда бренда уточнит детали на встрече.'),
+      h('ul',{style:{listStyle:'none',display:'flex',flexDirection:'column',gap:'6px'}},
+        missing.map(m=>h('li',{style:{display:'flex',alignItems:'flex-start',gap:'8px',fontSize:'12px',color:'rgba(255,255,255,.6)'}},[span({style:{color:'rgba(255,255,255,.25)',marginTop:'1px'}},'·'),span({},m)]))
+      ),
+    ]))
+  }
+
+  const recs=getRecs()
+  if(recs.length>0){
+    content.appendChild(div({style:{background:'var(--bee-yellow)',color:'var(--bee-black)',padding:'16px'}},[
+      div({style:{display:'flex',alignItems:'center',gap:'8px',marginBottom:'8px'}},[
+        span({style:{fontSize:'14px'}},'◈'),
+        span({style:{fontSize:'10px',fontWeight:'700',textTransform:'uppercase',letterSpacing:'.08em'}},'Рекомендации команды бренда'),
+      ]),
+      h('p',{style:{fontSize:'11px',color:'rgba(26,26,26,.5)',marginBottom:'10px'}},'Вопросы, которые стоит обсудить на первом созвоне:'),
+      h('ul',{style:{listStyle:'none',display:'flex',flexDirection:'column',gap:'6px'}},
+        recs.map(r=>h('li',{style:{display:'flex',alignItems:'flex-start',gap:'8px',fontSize:'12px',color:'var(--bee-black)'}},[span({style:{fontWeight:'700',marginTop:'1px'}},'→'),span({},r)]))
+      ),
+    ]))
+  }
+
+  container.appendChild(content)
+}
+
+// ─── INIT ──────────────────────────────────────────────────────────────────
+render()
+</script>
+</body>
+</html>
